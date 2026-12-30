@@ -18,10 +18,22 @@ Chaque case cache soit un **renard**, soit un chiffre : le nombre de renards tap
 **8 cases voisines**. À toi de déduire où ils dorment sans jamais en réveiller un.
 
 - **Tape** une case pour l'ouvrir.
-- **Appui long** (ou clic droit, ou le bouton **🚩 Mode drapeau**) pour planter un drapeau.
+- **Appui long** (ou clic droit, ou l'interrupteur **Ouvrir / 🚩 Drapeau**) pour planter un drapeau.
 - **Tape un chiffre déjà ouvert** dont tous les renards sont balisés pour ouvrir d'un coup
   les cases restantes autour (*chording*).
-- La **première case ouverte est toujours sûre** — les renards ne sont placés qu'après.
+- La **première case ouverte est toujours sûre**, ses voisines aussi — les renards ne sont placés qu'après.
+- **Jamais de hasard** : chaque grille peut être résolue par la seule logique (voir *Technique*).
+- Le **chrono** démarre au premier coup et se met en pause si l'appli passe en arrière-plan.
+
+## 🐓 Francis joue avec toi
+
+Francis vit sur la palissade, au-dessus du plateau. Il court vers la colonne que tu touches, picore
+quand tu ouvres une case, saute de joie quand une grande zone se dégage, transpire devant un 4 ou plus,
+lance lui-même les drapeaux, s'occupe quand tu réfléchis et finit par s'endormir. Un renard réveillé
+bondit de sa case et le poursuit hors de l'écran ; une victoire se fête par un grand cocorico.
+
+Chaque monde a son décor, sa lumière et son ambiance : prairie de jour, poulailler au matin doré,
+ferme au coucher du soleil, tempête, et la nuit du Roi.
 
 Tous les renards balisés et toutes les cases sûres ouvertes → **poulailler sauvé**.
 Un seul renard réveillé → partie terminée.
@@ -62,8 +74,9 @@ Débloqués par le score total cumulé, un usage par partie :
 | 🐔 **Balise** | 700 pts | Plante un drapeau sur un vrai renard |
 | 🛡 **Bouclier** | 1200 pts | Le prochain renard ouvert est pardonné (il est balisé au lieu de te faire perdre) |
 
-Le **🚩 Mode drapeau** est toujours disponible : il n'est pas un bonus, juste un confort
-pour baliser au doigt sans appui long.
+L'interrupteur **Ouvrir / Drapeau** est toujours disponible : il n'est pas un bonus, juste un confort
+pour baliser au doigt sans appui long. Toucher un bonus verrouillé explique ce qu'il fait et à combien
+de points il se débloque.
 
 ---
 
@@ -76,14 +89,19 @@ les autres jeux Francis).
 
 ## 🔧 Technique
 
-Un seul fichier `index.html` : aucune dépendance, aucun build. Le plateau est une grille DOM
-(pas de canvas), redimensionnée à l'écran pour tenir sans scroll sur mobile.
+Un seul fichier `index.html` : aucune dépendance, aucun build. Quatre calques canvas : décor peint
+(redessiné seulement si la taille ou l'écran change), ambiance, plateau (redessiné seulement s'il
+change) et effets.
 
-Les visuels de Francis (`assets/*.webp`, détourés sur fond transparent) sont repris de
-**Chicken Reflex** : `francis-default` au menu, `francis-happy` à la victoire, `francis-sad`
-à la défaite et `roi` sur les niveaux verrouillés. Le menu — CSS, en-tête, bouton wallet,
-barre de statut, modales, toasts — est repris de **Chicken Snake**. Le **renard** et le **drapeau** n'existaient dans aucun autre jeu :
-ce sont des SVG vectoriels dessinés pour ce jeu, intégrés directement dans le code.
+- **Francis et les renards** sont des marionnettes : `assets/sprites.webp` contient leurs pièces
+  détachées (4 têtes pour 4 humeurs, corps, aile, queue, pattes), que `drawCoq` et `drawFox` font
+  tourner autour de leurs articulations. Les pièces de Francis viennent des visuels de **Chicken Blast**,
+  celles du renard du **Tamagotchi**. `roi.webp` sert aux niveaux verrouillés.
+- **Grilles sans hasard** : au premier coup, un solveur (`makeSolver`) joue la grille à blanc avec la seule
+  logique. S'il se bloque, `generate` déplace un renard de la zone ambiguë et recommence. Sans cela,
+  14 % des grilles du niveau 1 et 96 % de celles du niveau 12 obligeaient à deviner.
+- **Thèmes** : tout ce qui distingue un monde (ciel, herbe, terre, chiffres, bois) est dans `THEMES`.
+- Le réglage système « réduire les animations » est respecté.
 
 Le déblocage holder réutilise le même backend que les autres jeux Francis (`/check-franc` sur
 Supabase) et le même écran de connexion wallet — un wallet connecté sur un jeu débloque tous
